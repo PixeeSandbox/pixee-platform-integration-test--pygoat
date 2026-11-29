@@ -45,19 +45,20 @@ import re
 def cmd_lab3(request):
     if request.user.is_authenticated:
         if (request.method=="POST"):
-            domain=request.POST.get('domain')
+            domain=request.POST.get('domain') or ''
             domain=domain.replace("https://www.",'')
+            if not re.fullmatch(r'(?=.{1,253}\Z)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?:\.(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*', domain):
+                return HttpResponseBadRequest()
             os=request.POST.get('os')
             print(os)
             if(os=='win'):
-                command__YVUNo4T="nslookup {}".format(domain)
+                executable="nslookup"
             else:
-                command__YVUNo4T = "dig {}".format(domain)
+                executable = "dig"
             try:
-                # output=subprocess.check_output(command__YVUNo4T,shell=True,encoding="UTF-8")
                 process = subprocess.Popen(
-                    command__YVUNo4T,
-                    shell=True,
+                    [executable, domain],
+                    shell=False,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE)
                 stdout, stderr = process.communicate()
