@@ -46,18 +46,20 @@ def cmd_lab3(request):
     if request.user.is_authenticated:
         if (request.method=="POST"):
             domain=request.POST.get('domain')
-            domain=domain.replace("https://www.",'')
-            os=request.POST.get('os')
-            print(os)
-            if(os=='win'):
-                command_1gs3ZDaZ="nslookup {}".format(domain)
-            else:
-                command_1gs3ZDaZ = "dig {}".format(domain)
+            if domain and domain.startswith("https://www."):
+                domain = domain[len("https://www."):]
+            selected_os=request.POST.get('os')
+            print(selected_os)
+            executables = {'win': 'nslookup', 'linux': 'dig'}
+            if (not domain or len(domain) > 253 or
+                    not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*", domain) or
+                    selected_os not in executables):
+                return render(request,'Lab/CMD/cmd_lab.html',{"output":"Invalid domain or operating system"})
+            executable = executables[selected_os]
             try:
-                # output=subprocess.check_output(command_1gs3ZDaZ,shell=True,encoding="UTF-8")
                 process = subprocess.Popen(
-                    command_1gs3ZDaZ,
-                    shell=True,
+                    [executable, domain],
+                    shell=False,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE)
                 stdout, stderr = process.communicate()
