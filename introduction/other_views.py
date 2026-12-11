@@ -46,18 +46,23 @@ def cmd_lab3(request):
     if request.user.is_authenticated:
         if (request.method=="POST"):
             domain=request.POST.get('domain')
-            domain=domain.replace("https://www.",'')
+            if domain is not None:
+                domain=domain.replace("https://www.",'')
+            if (not domain or len(domain) > 253 or any(
+                    not re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?', label)
+                    for label in domain.split('.'))):
+                return HttpResponseBadRequest("Invalid domain")
             os=request.POST.get('os')
             print(os)
             if(os=='win'):
-                command_QzfBQ_TO="nslookup {}".format(domain)
+                command_QzfBQ_TO="nslookup"
             else:
-                command_QzfBQ_TO = "dig {}".format(domain)
+                command_QzfBQ_TO = "dig"
             try:
                 # output=subprocess.check_output(command_QzfBQ_TO,shell=True,encoding="UTF-8")
                 process = subprocess.Popen(
-                    command_QzfBQ_TO,
-                    shell=True,
+                    [command_QzfBQ_TO, domain],
+                    shell=False,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE)
                 stdout, stderr = process.communicate()
