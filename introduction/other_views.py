@@ -45,19 +45,24 @@ import re
 def cmd_lab3(request):
     if request.user.is_authenticated:
         if (request.method=="POST"):
-            domain=request.POST.get('domain')
-            domain=domain.replace("https://www.",'')
+            domain=request.POST.get('domain', '')
+            domain=re.sub(r'^https://www\.', '', domain)
+            hostname = domain[:-1] if domain.endswith('.') else domain
+            if (len(hostname) > 253 or not re.fullmatch(
+                    r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*',
+                    hostname)):
+                return HttpResponseBadRequest("Invalid hostname")
             os=request.POST.get('os')
             print(os)
             if(os=='win'):
-                command_37J_U2SD="nslookup {}".format(domain)
+                command_37J_U2SD="nslookup"
             else:
-                command_37J_U2SD = "dig {}".format(domain)
+                command_37J_U2SD = "dig"
             try:
                 # output=subprocess.check_output(command_37J_U2SD,shell=True,encoding="UTF-8")
                 process = subprocess.Popen(
-                    command_37J_U2SD,
-                    shell=True,
+                    [command_37J_U2SD, domain],
+                    shell=False,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE)
                 stdout, stderr = process.communicate()
