@@ -50,13 +50,13 @@ def cmd_lab3(request):
             os=request.POST.get('os')
             print(os)
             if(os=='win'):
-                command="nslookup {}".format(domain)
+                command_uvtJ4GxC="nslookup {}".format(domain)
             else:
-                command = "dig {}".format(domain)
+                command_uvtJ4GxC = "dig {}".format(domain)
             try:
-                # output=subprocess.check_output(command,shell=True,encoding="UTF-8")
+                # output=subprocess.check_output(command_uvtJ4GxC,shell=True,encoding="UTF-8")
                 process = subprocess.Popen(
-                    command,
+                    command_uvtJ4GxC,
                     shell=True,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE)
