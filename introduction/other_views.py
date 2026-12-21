@@ -46,18 +46,21 @@ def cmd_lab3(request):
     if request.user.is_authenticated:
         if (request.method=="POST"):
             domain=request.POST.get('domain')
-            domain=domain.replace("https://www.",'')
-            os=request.POST.get('os')
-            print(os)
-            if(os=='win'):
-                command_9r0SZi_N="nslookup {}".format(domain)
-            else:
-                command_9r0SZi_N = "dig {}".format(domain)
+            if domain and domain.startswith("https://www."):
+                domain = domain[len("https://www."):]
+            domain_pattern = r"(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?:\.(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*"
+            if not domain or len(domain) > 253 or not re.fullmatch(domain_pattern, domain):
+                return HttpResponseBadRequest("Invalid domain")
+            os_value=request.POST.get('os')
+            print(os_value)
+            executables = {'win': 'nslookup', 'linux': 'dig'}
+            executable = executables.get(os_value)
+            if executable is None:
+                return HttpResponseBadRequest("Invalid operating system")
             try:
-                # output=subprocess.check_output(command_9r0SZi_N,shell=True,encoding="UTF-8")
                 process = subprocess.Popen(
-                    command_9r0SZi_N,
-                    shell=True,
+                    [executable, domain],
+                    shell=False,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE)
                 stdout, stderr = process.communicate()
