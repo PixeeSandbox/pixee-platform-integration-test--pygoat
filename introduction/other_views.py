@@ -46,18 +46,20 @@ def cmd_lab3(request):
     if request.user.is_authenticated:
         if (request.method=="POST"):
             domain=request.POST.get('domain')
-            domain=domain.replace("https://www.",'')
+            domain=(domain or '').replace("https://www.",'')
             os=request.POST.get('os')
             print(os)
             if(os=='win'):
-                command_jMMe1qxF="nslookup {}".format(domain)
+                executable="nslookup"
             else:
-                command_jMMe1qxF = "dig {}".format(domain)
+                executable = "dig"
+            hostname_pattern = r'(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?:[.](?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*'
+            if not (1 <= len(domain) <= 253 and re.fullmatch(hostname_pattern, domain)):
+                return render(request,'Lab/CMD/cmd_lab.html',{"output":"Something went wrong"})
             try:
-                # output=subprocess.check_output(command_jMMe1qxF,shell=True,encoding="UTF-8")
                 process = subprocess.Popen(
-                    command_jMMe1qxF,
-                    shell=True,
+                    [executable, domain],
+                    shell=False,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE)
                 stdout, stderr = process.communicate()
