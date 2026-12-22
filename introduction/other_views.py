@@ -45,19 +45,23 @@ import re
 def cmd_lab3(request):
     if request.user.is_authenticated:
         if (request.method=="POST"):
-            domain=request.POST.get('domain')
+            domain=request.POST.get('domain', '')
             domain=domain.replace("https://www.",'')
             os=request.POST.get('os')
             print(os)
-            if(os=='win'):
-                command_ckvWMoCc="nslookup {}".format(domain)
+            if (not domain or len(domain) > 253 or not re.fullmatch(
+                    r'(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?:\.(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*', domain)):
+                return HttpResponseBadRequest("Invalid domain")
+            if os=='win':
+                utility='nslookup'
+            elif os=='linux':
+                utility='dig'
             else:
-                command_ckvWMoCc = "dig {}".format(domain)
+                return HttpResponseBadRequest("Invalid operating system")
             try:
-                # output=subprocess.check_output(command_ckvWMoCc,shell=True,encoding="UTF-8")
                 process = subprocess.Popen(
-                    command_ckvWMoCc,
-                    shell=True,
+                    [utility, domain],
+                    shell=False,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE)
                 stdout, stderr = process.communicate()
