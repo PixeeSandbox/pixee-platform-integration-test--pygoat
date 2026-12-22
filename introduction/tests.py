@@ -1,3 +1,20 @@
-from django.test import TestCase
+from django.contrib.auth import get_user_model
+from django.test import RequestFactory, TestCase
+from unittest.mock import patch
 
-# Create your tests here.
+from introduction.other_views import cmd_lab3
+
+
+class CmdLab3Tests(TestCase):
+    def test_cmd_lab3_rejects_command_injection_domain(self):
+        request = RequestFactory().post('/cmd_lab3', {
+            'domain': 'example.com; whoami',
+            'os': 'linux',
+        })
+        request.user = get_user_model()()
+
+        with patch('introduction.other_views.subprocess.Popen') as popen:
+            response = cmd_lab3(request)
+
+        popen.assert_not_called()
+        self.assertContains(response, 'Invalid domain')
