@@ -35,6 +35,7 @@ urlpatterns = [
     path("cmd_lab",views.cmd_lab,name="Command Injection Lab"),
     path("cmd_lab2",views.cmd_lab2,name="Command Injection Lab 2"),
     path("cmd_lab3",other_views.cmd_lab3,name="Command Injection Lab 3"),
+    path("cmd_lab3",other_views.cmd_lab3,name="cmd_lab3"),
     path("bau", views.bau, name="Broken Authe"),
     path("bau_lab", views.bau_lab, name="LAB"),
     path("login_otp", views.login_otp, name="OTP Login"),
