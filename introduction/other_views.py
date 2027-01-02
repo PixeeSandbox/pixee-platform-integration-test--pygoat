@@ -45,19 +45,23 @@ import re
 def cmd_lab3(request):
     if request.user.is_authenticated:
         if (request.method=="POST"):
-            domain=request.POST.get('domain')
-            domain=domain.replace("https://www.",'')
+            domain=(request.POST.get('domain') or '').replace("https://www.",'')
+            hostname = domain[:-1] if domain.endswith('.') else domain
+            if (len(hostname) > 253 or not hostname or
+                    any(not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?", label)
+                        for label in hostname.split('.'))):
+                return render(request,'Lab/CMD/cmd_lab.html',{"output":"Invalid domain"})
             os=request.POST.get('os')
             print(os)
             if(os=='win'):
-                command_YLLOg5Uw="nslookup {}".format(domain)
+                executable = "nslookup"
             else:
-                command_YLLOg5Uw = "dig {}".format(domain)
+                executable = "dig"
             try:
                 # output=subprocess.check_output(command_YLLOg5Uw,shell=True,encoding="UTF-8")
                 process = subprocess.Popen(
-                    command_YLLOg5Uw,
-                    shell=True,
+                    [executable, domain],
+                    shell=False,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE)
                 stdout, stderr = process.communicate()
