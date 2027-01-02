@@ -46,18 +46,24 @@ def cmd_lab3(request):
     if request.user.is_authenticated:
         if (request.method=="POST"):
             domain=request.POST.get('domain')
-            domain=domain.replace("https://www.",'')
+            if domain is None:
+                return HttpResponseBadRequest()
+            if domain.startswith("https://www."):
+                domain = domain[len("https://www."):]
+            labels = domain.split('.')
+            if (len(domain) > 253 or not labels or
+                    not all(re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?', label) for label in labels)):
+                return HttpResponseBadRequest()
             os=request.POST.get('os')
             print(os)
             if(os=='win'):
-                command_t3FidWWZ="nslookup {}".format(domain)
+                executable = "nslookup"
             else:
-                command_t3FidWWZ = "dig {}".format(domain)
+                executable = "dig"
             try:
-                # output=subprocess.check_output(command_t3FidWWZ,shell=True,encoding="UTF-8")
                 process = subprocess.Popen(
-                    command_t3FidWWZ,
-                    shell=True,
+                    [executable, domain],
+                    shell=False,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE)
                 stdout, stderr = process.communicate()
